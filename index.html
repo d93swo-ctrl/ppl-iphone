@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="apple-touch-icon" sizes="180x180" href="./ppl-icon-v1.png"><title>PPL iPhone v3.0.3</title><style>
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="apple-touch-icon" sizes="180x180" href="./ppl-icon-v1.png"><title>PPL iPhone v3.1.0</title><style>
 *{box-sizing:border-box}body{margin:0;background:#f5f7fb;color:#243247;font:16px -apple-system,BlinkMacSystemFont,sans-serif}main{max-width:520px;margin:auto;padding:22px 16px 65px}h1{font-size:26px;margin:4px 0 15px}h2{font-size:19px}.sub{font-size:12px;color:#718096}.card{background:#fff;border:1px solid #e1e8f0;border-radius:17px;padding:17px;margin:14px 0;box-shadow:0 2px 9px #2030400a}.tabs,.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}button{font:inherit;border:1px solid #d7e1ec;border-radius:12px;background:#f7faff;color:#254362;padding:14px 8px;cursor:pointer;touch-action:manipulation}button.selected,.primary{background:#4475b8;color:white;border-color:#4475b8}.grid button{min-height:58px}button:active{opacity:.75}button:disabled{opacity:.55}label{display:block;margin:12px 0 5px;font-size:13px;color:#5b6f84}input,select,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #d4dfe9;font:16px -apple-system,sans-serif;background:#fff;color:#263548}textarea{min-height:65px}.wide{width:100%;margin-top:14px}.status{border-radius:10px;background:#e7f1fc;padding:11px;font-size:13px;color:#285785}.item{padding:12px 0;border-bottom:1px solid #edf0f4}.item:last-child{border:0}[hidden]{display:none!important}.line{display:flex;justify-content:space-between;gap:10px;align-items:center}.chart-key{display:flex;gap:16px;font-size:12px;color:#5b6f84}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}.chart-wrap{overflow-x:auto}#trend{width:100%;min-width:300px;height:230px}
 .dashboard-link{display:flex;align-items:center;justify-content:center;min-height:58px;border:1px solid #d7e1ec;border-radius:12px;background:#f7faff;color:#254362;text-decoration:none;font:inherit;touch-action:manipulation}.dashboard-link:active{opacity:.75}.dashboard-link:focus-visible{outline:3px solid #4475b8;outline-offset:3px}
 /* iOS native date/time controls must not impose an intrinsic width on the card. */
@@ -17,7 +17,7 @@ input[type="datetime-local"]::-webkit-datetime-edit{padding:0;min-width:0}
 .duo button[data-mode=off]{background:#335749;color:#fff;border-color:#335749}
 .duo button[data-mode=error]{background:#854745;color:#fff;border-color:#854745}
 .duo button:disabled{opacity:1}
-</style></head><body><main><div class="sub">PERSONAL PERFORMANCE LAB · v3.0.3</div><h1>PPL iPhone</h1><div class="status" id="status">正在啟動…</div><div class="card" id="duoPair" hidden>
+</style></head><body><main><div class="sub">PERSONAL PERFORMANCE LAB · v3.1.0</div><h1>PPL iPhone</h1><button type="button" id="version-notice" hidden style="width:100%;margin-bottom:10px" aria-live="polite"></button><div class="status" id="status">正在啟動…</div><div class="card" id="duoPair" hidden>
 <strong>DuoBook 配對</strong><p id="duoMsg" role="status"></p>
 <input id="duoHash" readonly aria-label="手機配對指紋" hidden>
 <div class="grid"><button type="button" id="duoCopy" hidden>複製指紋</button><button type="button" class="primary" id="duoSubmit" hidden>完成配對</button></div>
@@ -107,9 +107,9 @@ function display(r){if(r.type==='work_event')return (r.event==='START'?'開始�
  if(duplicate&&!confirm('一分鐘內已有相同紀錄，仍要新增嗎？')){E('pair').value='';return}
  const before=records;records=records.concat(items);if(!save()){records=before;return}
  status('✓ 已儲存：'+items.map(display).join('／'));queueSync();E('note').value='';E('other-value').value='';E('other-duration').value='';updateOtherFields();E('pair').value='';E('pair-hint').textContent=kind==='pair'?'✓ 專注、焦慮與疲勞已使用同一時間儲存。':'';E('state-time').value=dateInput(Date.now());
- E('save-state').disabled=true;setTimeout(()=>E('save-state').disabled=false,900);
+ document.dispatchEvent(new CustomEvent('ppl-input-saved',{detail:'state'}));E('save-state').disabled=true;setTimeout(()=>E('save-state').disabled=false,900);
 }
-function manual(){if(!projectValue()){alert('請輸入 Project');return}const a=iso(E('work-start').value),b=iso(E('work-end').value);if(!a||!b||b<=a||new Date(b)>new Date()){alert('起訖時間不正確');return}const remote=sessionState.current;const overlap=(remote&&new Date(a)<new Date()&&new Date(b)>new Date(remote.started_at))||records.some(r=>r.type==='work'&&r.end&&new Date(a)<new Date(r.end)&&new Date(b)>new Date(r.start))||(active&&new Date(a)<new Date()&&new Date(b)>new Date(active.start));if(overlap){alert('與既有工作重疊，請先核對');return}records.push({id:uid(),type:'work',activity:E('work-type').value,project:projectValue(),start:a,end:b,source:'iphone_manual',sync:'pending'});if(!save()){records.pop();return}status('✓ 已補登工作');projectOptions();queueSync()}function render(){const all=records.slice();if(active)all.push(active);all.sort((a,b)=>new Date(b.start||b.at)-new Date(a.start||a.at));E('count').textContent=all.length+' 筆';E('entries').innerHTML=all.slice(0,100).map(r=>'<div class="item"><b>'+esc(display(r))+'</b><div class="sub">'+esc(new Date(r.start||r.at).toLocaleString('zh-TW'))+' · '+esc(r.type==='work'||r.type==='work_event'?'工作':'State')+' · '+esc(r.sync||'未同步')+'</div>'+(r.note?'<div class="sub">'+esc(r.note)+'</div>':'')+'</div>').join('')||'<p class="sub">尚無紀錄</p>'}function renderTrend(){const svg=E('trend'),now=Date.now(),min=now-7*86400000;const pts=records.filter(r=>r.type==='state'&&['focus','anxiety','fatigue'].includes(r.kind)&&isFinite(+r.quantity)&&+r.quantity>=0&&+r.quantity<=9&&new Date(r.at).getTime()>=min&&new Date(r.at).getTime()<=now).sort((a,b)=>new Date(a.at)-new Date(b.at));const left=34,right=330,top=12,bottom=194,x=t=>left+(t-min)/(now-min)*(right-left),y=v=>bottom-v/9*(bottom-top);let out='';for(let i=0;i<=9;i+=3){const yy=y(i);out+='<line x1="'+left+'" x2="'+right+'" y1="'+yy+'" y2="'+yy+'" stroke="#e5ebf3"/><text x="24" y="'+(yy+4)+'" text-anchor="end" fill="#75859b" font-size="11">'+i+'</text>'}for(let d=0;d<=7;d++){const xx=left+d/7*(right-left),dt=new Date(min+d*86400000);out+='<text x="'+xx+'" y="214" text-anchor="middle" fill="#75859b" font-size="10">'+(dt.getMonth()+1)+'/'+dt.getDate()+'</text>'}['focus','anxiety','fatigue'].forEach(k=>{const a=pts.filter(p=>p.kind===k),color=({focus:'#3171b9',anxiety:'#e27651',fatigue:'#8263b3'})[k];if(a.length>1)out+='<polyline fill="none" stroke="'+color+'" stroke-width="2.5" stroke-linejoin="round" points="'+a.map(p=>x(new Date(p.at).getTime())+','+y(+p.quantity)).join(' ')+'"/>';a.forEach(p=>out+='<circle cx="'+x(new Date(p.at).getTime())+'" cy="'+y(+p.quantity)+'" r="4" fill="'+color+'"><title>'+({focus:'專注',anxiety:'焦慮',fatigue:'疲勞'})[k]+' '+p.quantity+' · '+new Date(p.at).toLocaleString('zh-TW')+'</title></circle>')});if(!pts.length)out+='<text x="170" y="106" text-anchor="middle" fill="#8493a5" font-size="13">最近 7 天尚無評分</text>';svg.innerHTML=out}
+function manual(){if(!projectValue()){alert('請輸入 Project');return}const a=iso(E('work-start').value),b=iso(E('work-end').value);if(!a||!b||b<=a||new Date(b)>new Date()){alert('起訖時間不正確');return}const remote=sessionState.current;const overlap=(remote&&new Date(a)<new Date()&&new Date(b)>new Date(remote.started_at))||records.some(r=>r.type==='work'&&r.end&&new Date(a)<new Date(r.end)&&new Date(b)>new Date(r.start))||(active&&new Date(a)<new Date()&&new Date(b)>new Date(active.start));if(overlap){alert('與既有工作重疊，請先核對');return}records.push({id:uid(),type:'work',activity:E('work-type').value,project:projectValue(),start:a,end:b,source:'iphone_manual',sync:'pending'});if(!save()){records.pop();return}document.dispatchEvent(new CustomEvent('ppl-input-saved',{detail:'work'}));status('✓ 已補登工作');projectOptions();queueSync()}function render(){const all=records.slice();if(active)all.push(active);all.sort((a,b)=>new Date(b.start||b.at)-new Date(a.start||a.at));E('count').textContent=all.length+' 筆';E('entries').innerHTML=all.slice(0,100).map(r=>'<div class="item"><b>'+esc(display(r))+'</b><div class="sub">'+esc(new Date(r.start||r.at).toLocaleString('zh-TW'))+' · '+esc(r.type==='work'||r.type==='work_event'?'工作':'State')+' · '+esc(r.sync||'未同步')+'</div>'+(r.note?'<div class="sub">'+esc(r.note)+'</div>':'')+'</div>').join('')||'<p class="sub">尚無紀錄</p>'}function renderTrend(){const svg=E('trend'),now=Date.now(),min=now-7*86400000;const pts=records.filter(r=>r.type==='state'&&['focus','anxiety','fatigue'].includes(r.kind)&&isFinite(+r.quantity)&&+r.quantity>=0&&+r.quantity<=9&&new Date(r.at).getTime()>=min&&new Date(r.at).getTime()<=now).sort((a,b)=>new Date(a.at)-new Date(b.at));const left=34,right=330,top=12,bottom=194,x=t=>left+(t-min)/(now-min)*(right-left),y=v=>bottom-v/9*(bottom-top);let out='';for(let i=0;i<=9;i+=3){const yy=y(i);out+='<line x1="'+left+'" x2="'+right+'" y1="'+yy+'" y2="'+yy+'" stroke="#e5ebf3"/><text x="24" y="'+(yy+4)+'" text-anchor="end" fill="#75859b" font-size="11">'+i+'</text>'}for(let d=0;d<=7;d++){const xx=left+d/7*(right-left),dt=new Date(min+d*86400000);out+='<text x="'+xx+'" y="214" text-anchor="middle" fill="#75859b" font-size="10">'+(dt.getMonth()+1)+'/'+dt.getDate()+'</text>'}['focus','anxiety','fatigue'].forEach(k=>{const a=pts.filter(p=>p.kind===k),color=({focus:'#3171b9',anxiety:'#e27651',fatigue:'#8263b3'})[k];if(a.length>1)out+='<polyline fill="none" stroke="'+color+'" stroke-width="2.5" stroke-linejoin="round" points="'+a.map(p=>x(new Date(p.at).getTime())+','+y(+p.quantity)).join(' ')+'"/>';a.forEach(p=>out+='<circle cx="'+x(new Date(p.at).getTime())+'" cy="'+y(+p.quantity)+'" r="4" fill="'+color+'"><title>'+({focus:'專注',anxiety:'焦慮',fatigue:'疲勞'})[k]+' '+p.quantity+' · '+new Date(p.at).toLocaleString('zh-TW')+'</title></circle>')});if(!pts.length)out+='<text x="170" y="106" text-anchor="middle" fill="#8493a5" font-size="13">最近 7 天尚無評分</text>';svg.innerHTML=out}
 const duoHex=b=>Array.from(new Uint8Array(b),v=>v.toString(16).padStart(2,'0')).join('');
 const duoRandom=n=>duoHex(crypto.getRandomValues(new Uint8Array(n)));
 const duoBytes=s=>new TextEncoder().encode(s);
@@ -167,6 +167,83 @@ function duoSetup(){
    timeout=setTimeout(dismiss,300000);
   }catch{msg.textContent='此瀏覽器無法配對'}
  };
+}
+function startUpdates(){
+ const versionRE=/^PPL iPhone v(\d+\.\d+\.\d+)$/;
+ const version=versionRE.exec(document.title)?.[1];
+ if(!version)return;
+ const here=new URL(location.href),key='ppl.update.attempt';
+ const attempted=here.searchParams.get('_ppl_update');
+ if(attempted){
+  here.searchParams.delete('_ppl_update');
+  try{history.replaceState(history.state,'',here.href)}catch{}
+ }
+ const notice=E('version-notice');
+ let checking=false,target='',retry=0,leaving=false,lastCheck=0;
+ const drafts=new Set();
+ const mark=e=>{drafts.add(e.target.closest('section')?.id||'other')};
+ document.addEventListener('ppl-input-saved',e=>{
+  drafts.delete(e.detail);
+  if(target&&!drafts.size){clearTimeout(retry);retry=setTimeout(apply,1600)}
+ });
+ document.addEventListener('input',mark,true);
+ document.addEventListener('change',mark,true);
+ document.addEventListener('click',e=>{
+  if(e.target.closest('[data-kind],[data-sleep],[data-work]'))mark(e);
+ },true);
+ function newer(v){
+  const a=v.split('.').map(Number),b=version.split('.').map(Number);
+  const i=a.findIndex((n,i)=>n!==b[i]);
+  return i>=0&&a[i]>b[i];
+ }
+ function apply(manual=false){
+  clearTimeout(retry);
+  if(leaving||!target||document.hidden||!navigator.onLine)return;
+  if(!storageOK||!E('duoPair').hidden||syncing||sessionBusy||workActionBusy||
+     sessionState.outbox.length||document.querySelector('.duo button:disabled')){
+   if(manual)notice.textContent='請先完成配對或同步，再點此更新';
+   if(storageOK&&!sessionState.outbox.length)retry=setTimeout(apply,1500);
+   return;
+  }
+  if(!manual&&(drafts.size||document.activeElement?.matches('input,textarea,select'))){
+   notice.textContent='v'+target+' 可用 · 完成輸入後點此更新';notice.hidden=false;return;
+  }
+  if(manual&&drafts.size&&!confirm('已儲存的紀錄與配對會保留。尚未儲存的輸入將清除，現在更新嗎？'))return;
+  try{
+   if(localStorage.getItem(KEY)!==persistedRaw)return;
+   const tag=version+'>'+target;
+   if(!manual&&(attempted===target||sessionStorage.getItem(key)===tag)){
+    notice.textContent='點此重試更新至 v'+target;notice.hidden=false;return;
+   }
+   sessionStorage.setItem(key,tag);
+   const dest=new URL(location.href);
+   dest.searchParams.set('_ppl_update',target);
+   leaving=true;
+   location.replace(dest.href);
+  }catch{leaving=false;notice.textContent='請稍後再試';notice.hidden=false}
+ }
+ notice.onclick=()=>apply(true);
+ async function check(){
+  if(document.hidden||!navigator.onLine||checking||leaving)return;
+  if(Date.now()-lastCheck<2000)return;
+  checking=true;lastCheck=Date.now();
+  const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),10000);
+  try{
+   const url=new URL(location.pathname,location.origin);
+   url.searchParams.set('_ppl_check',String(Date.now()));
+   const response=await fetch(url.href,{method:'GET',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:ctrl.signal});
+   if(!response.ok||!response.headers.get('content-type')?.includes('text/html'))return;
+   const html=await response.text();
+   const latest=versionRE.exec(html.match(/<title>([^<]+)<\/title>/i)?.[1]||'')?.[1];
+   if(!latest||!newer(latest)||!html.includes('PERSONAL PERFORMANCE LAB · v'+latest+'<')||!html.includes('</html>'))return;
+   target=latest;apply();
+  }catch{}finally{clearTimeout(timeout);checking=false}
+ }
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){lastCheck=0;check()}});
+ window.addEventListener('pageshow',()=>{leaving=false;check()});
+ window.addEventListener('online',()=>{lastCheck=0;check()});
+ setInterval(check,600000);
+ check();
 }
 function initDuo(){
  const pair=duoSetup();
@@ -260,7 +337,7 @@ async function syncNow(){
  finally{syncing=false}
 }
 function queueSync(){if(localStorage.getItem(TOKEN_KEY))setTimeout(syncNow,100)}
-function download(name,content,type){const url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}try{const original=localStorage.getItem(KEY);persistedRaw=original;if(original&&!localStorage.getItem('ppl_before_v20')){localStorage.setItem('ppl_before_v20',original);if(localStorage.getItem('ppl_before_v20')!==original)throw Error('backup failed')}const d=JSON.parse(original||'{}');records=Array.isArray(d.records)?d.records:[];active=d.active||null;sessionState=d.sessionState||sessionState;sessionState.outbox=Array.isArray(sessionState.outbox)?sessionState.outbox:[]}catch(e){storageOK=false}document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.tab)));document.querySelectorAll('[data-kind]').forEach(b=>b.addEventListener('click',()=>changeKind(b.dataset.kind)));document.querySelectorAll('[data-sleep]').forEach(b=>b.addEventListener('click',()=>{sleep=b.dataset.sleep;document.querySelectorAll('[data-sleep]').forEach(x=>x.classList.toggle('selected',x===b))}));document.querySelectorAll('[data-work]').forEach(b=>b.addEventListener('click',()=>selectWork(b.dataset.work)));E('save-state').addEventListener('click',state);E('start-work').addEventListener('click',work);E('stop').addEventListener('click',endWork);E('manual').addEventListener('click',manual);E('export').addEventListener('click',()=>download('ppl_backup.json',JSON.stringify({schema:'ppl-iphone-v2.1',records,active,sessionState},null,2),'application/json'));E('csv').addEventListener('click',()=>{const cols=['id','type','kind','event','activity','value','quantity','dose_mg','project','start','end','at','note','source','sync'];const rows=[cols].concat(records.map(r=>cols.map(c=>r[c]??'')));download('ppl_events.csv','\ufeff'+rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n'),'text/csv;charset=utf-8')});E('sync-token').value=localStorage.getItem(TOKEN_KEY)||'';E('save-token').addEventListener('click',()=>{const token=E('sync-token').value.trim();if(!token){syncMessage('金鑰不可空白');return}localStorage.setItem(TOKEN_KEY,token);syncMessage('已儲存金鑰於本機，準備同步');refreshRecent();syncNow()});E('sync-now').addEventListener('click',()=>{syncNow();flushSession();refreshSession()});window.addEventListener('online',()=>{queueSync();refreshRecent();flushSession();refreshSession()});document.addEventListener('visibilitychange',()=>{if(!document.hidden){queueSync();refreshRecent();flushSession();refreshSession()}});
+function download(name,content,type){const url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}try{const original=localStorage.getItem(KEY);persistedRaw=original;if(original&&!localStorage.getItem('ppl_before_v20')){localStorage.setItem('ppl_before_v20',original);if(localStorage.getItem('ppl_before_v20')!==original)throw Error('backup failed')}const d=JSON.parse(original||'{}');records=Array.isArray(d.records)?d.records:[];active=d.active||null;sessionState=d.sessionState||sessionState;sessionState.outbox=Array.isArray(sessionState.outbox)?sessionState.outbox:[]}catch(e){storageOK=false}document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.tab)));document.querySelectorAll('[data-kind]').forEach(b=>b.addEventListener('click',()=>changeKind(b.dataset.kind)));document.querySelectorAll('[data-sleep]').forEach(b=>b.addEventListener('click',()=>{sleep=b.dataset.sleep;document.querySelectorAll('[data-sleep]').forEach(x=>x.classList.toggle('selected',x===b))}));document.querySelectorAll('[data-work]').forEach(b=>b.addEventListener('click',()=>selectWork(b.dataset.work)));E('save-state').addEventListener('click',state);E('start-work').addEventListener('click',work);E('stop').addEventListener('click',endWork);E('manual').addEventListener('click',manual);E('export').addEventListener('click',()=>download('ppl_backup.json',JSON.stringify({schema:'ppl-iphone-v2.1',records,active,sessionState},null,2),'application/json'));E('csv').addEventListener('click',()=>{const cols=['id','type','kind','event','activity','value','quantity','dose_mg','project','start','end','at','note','source','sync'];const rows=[cols].concat(records.map(r=>cols.map(c=>r[c]??'')));download('ppl_events.csv','\ufeff'+rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n'),'text/csv;charset=utf-8')});E('sync-token').value=localStorage.getItem(TOKEN_KEY)||'';E('save-token').addEventListener('click',()=>{const token=E('sync-token').value.trim();if(!token){syncMessage('金鑰不可空白');return}localStorage.setItem(TOKEN_KEY,token);document.dispatchEvent(new CustomEvent('ppl-input-saved',{detail:'records'}));syncMessage('已儲存金鑰於本機，準備同步');refreshRecent();syncNow()});E('sync-now').addEventListener('click',()=>{syncNow();flushSession();refreshSession()});window.addEventListener('online',()=>{queueSync();refreshRecent();flushSession();refreshSession()});document.addEventListener('visibilitychange',()=>{if(!document.hidden){queueSync();refreshRecent();flushSession();refreshSession()}});
 let sharedRecent=[];
 try{sharedRecent=JSON.parse(localStorage.getItem('ppl_recent_v2')||'[]');if(!Array.isArray(sharedRecent))sharedRecent=[]}catch(e){}
 function recentContexts(){const now=Date.now(),cutoff=now-30*86400000;return sharedRecent.concat(records.filter(r=>r.type==='work'&&!EXCLUDED_IDS.has(r.id)).map(r=>({project:r.project,cue:'',timestamp:r.start})),active?[{project:active.project,cue:'',timestamp:active.start}]:[]).filter(r=>r&&typeof r.project==='string'&&new Date(r.timestamp).getTime()>=cutoff&&new Date(r.timestamp).getTime()<=now).sort((a,b)=>new Date(b.timestamp)-new Date(a.timestamp))}
@@ -272,7 +349,7 @@ E('pair').addEventListener('input',()=>{const value=E('pair').value;E('pair-hint
 E('pair').addEventListener('keydown',e=>{if(e.key==='Escape'){E('pair').value='';E('pair-hint').textContent='已取消，未儲存。'}});
 setInterval(()=>{if(!document.hidden){flushSession();refreshSession()}},45000);
 selectWork(selectedActivity);projectOptions();refreshRecent();queueSync();flushSession();refreshSession();
-E('state-time').value=dateInput(Date.now());E('work-start').value=dateInput(Date.now()-3600000);E('work-end').value=dateInput(Date.now());changeKind('medication');tab('state');refresh();status(storageOK?(localStorage.getItem(TOKEN_KEY)?'✓ 本機記錄可用 · 已保留同步設定':'✓ 本機記錄可用 · 請設定 Google 同步'):'⚠ 本機儲存不可用');if(storageOK)initDuo();}
+E('state-time').value=dateInput(Date.now());E('work-start').value=dateInput(Date.now()-3600000);E('work-end').value=dateInput(Date.now());changeKind('medication');tab('state');refresh();status(storageOK?(localStorage.getItem(TOKEN_KEY)?'✓ 本機記錄可用 · 已保留同步設定':'✓ 本機記錄可用 · 請設定 Google 同步'):'⚠ 本機儲存不可用');if(storageOK){initDuo();startUpdates()}}
 (function(){const message=text=>{document.getElementById('status').textContent=text;document.querySelectorAll('button,input,select,textarea').forEach(e=>e.disabled=true)};if(!navigator.locks?.request){message('此瀏覽器不支援安全的單一分頁寫入，請使用新版 Safari 開啟。未開始記錄。');return}navigator.locks.request('ppl-iphone-writer-v1',{ifAvailable:true},lock=>{if(!lock){message('另一個 PPL 分頁正在記錄。請使用原分頁，或關閉其他分頁後重新整理。此頁未啟用寫入。');return}runPPL();return new Promise(()=>{})}).catch(()=>message('無法取得安全寫入權限，此頁未開始記錄。'))})();</script></body></html>
 
 
