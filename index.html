@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="apple-touch-icon" sizes="180x180" href="./ppl-icon-v1.png"><title>PPL iPhone v2.1.4</title><style>
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="apple-touch-icon" sizes="180x180" href="./ppl-icon-v1.png"><title>PPL iPhone v3.0.0</title><style>
 *{box-sizing:border-box}body{margin:0;background:#f5f7fb;color:#243247;font:16px -apple-system,BlinkMacSystemFont,sans-serif}main{max-width:520px;margin:auto;padding:22px 16px 65px}h1{font-size:26px;margin:4px 0 15px}h2{font-size:19px}.sub{font-size:12px;color:#718096}.card{background:#fff;border:1px solid #e1e8f0;border-radius:17px;padding:17px;margin:14px 0;box-shadow:0 2px 9px #2030400a}.tabs,.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}button{font:inherit;border:1px solid #d7e1ec;border-radius:12px;background:#f7faff;color:#254362;padding:14px 8px;cursor:pointer;touch-action:manipulation}button.selected,.primary{background:#4475b8;color:white;border-color:#4475b8}.grid button{min-height:58px}button:active{opacity:.75}button:disabled{opacity:.55}label{display:block;margin:12px 0 5px;font-size:13px;color:#5b6f84}input,select,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #d4dfe9;font:16px -apple-system,sans-serif;background:#fff;color:#263548}textarea{min-height:65px}.wide{width:100%;margin-top:14px}.status{border-radius:10px;background:#e7f1fc;padding:11px;font-size:13px;color:#285785}.item{padding:12px 0;border-bottom:1px solid #edf0f4}.item:last-child{border:0}[hidden]{display:none!important}.line{display:flex;justify-content:space-between;gap:10px;align-items:center}.chart-key{display:flex;gap:16px;font-size:12px;color:#5b6f84}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}.chart-wrap{overflow-x:auto}#trend{width:100%;min-width:300px;height:230px}
 .dashboard-link{display:flex;align-items:center;justify-content:center;min-height:58px;border:1px solid #d7e1ec;border-radius:12px;background:#f7faff;color:#254362;text-decoration:none;font:inherit;touch-action:manipulation}.dashboard-link:active{opacity:.75}.dashboard-link:focus-visible{outline:3px solid #4475b8;outline-offset:3px}
 /* iOS native date/time controls must not impose an intrinsic width on the card. */
@@ -6,7 +6,22 @@ input,select,textarea{min-width:0;max-width:100%;min-inline-size:0;max-inline-si
 input[type="datetime-local"]{display:block;width:100%;inline-size:100%;min-width:0;min-inline-size:0;max-width:100%;max-inline-size:100%;min-height:48px;line-height:1.4;text-align:left;-webkit-appearance:none;appearance:none}
 input[type="datetime-local"]::-webkit-date-and-time-value{min-width:0;text-align:left;margin:0}
 input[type="datetime-local"]::-webkit-datetime-edit{padding:0;min-width:0}
-</style></head><body><main><div class="sub">PERSONAL PERFORMANCE LAB · v2.1.4</div><h1>PPL iPhone</h1><div class="status" id="status">正在啟動…</div><div class="tabs" style="margin-top:14px"><button class="selected" data-tab="state">State</button><button data-tab="work">工作</button><button data-tab="records">紀錄</button></div>
+
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.duo button{min-height:52px;display:flex;align-items:center;justify-content:space-between;padding:7px 12px;background:white;text-align:left;font-size:15px;font-weight:600}
+.duo small{display:block;color:#526782;font-size:12px;font-weight:400;margin-top:2px}
+.duo button:after{content:'';width:12px;height:12px;border-radius:50%;border:2px solid #a6b5c7;flex:none}
+.duo button[data-mode=on]{background:#e6f5ee;border-color:#87c9b2;color:#126249}
+.duo button[data-mode=on]:after{background:#16815f;border-color:#16815f}
+.duo button[data-mode=off]:after{background:#74879d;border-color:#74879d}
+.duo button:disabled{opacity:.8}
+@media(max-width:350px){.duo button{padding:7px;font-size:14px}}
+</style></head><body><main><div class="sub">PERSONAL PERFORMANCE LAB · v3.0.0</div><h1>PPL iPhone</h1><div class="status" id="status">正在啟動…</div><div class="duo"><button type="button" disabled id="duoM5"><span>duobookM5<small aria-live="polite">確認狀態</small></span></button><button type="button" disabled id="duoM4"><span>duobookM4<small aria-live="polite">確認狀態</small></span></button></div><div class="card" id="duoPair" hidden>
+<strong>DuoBook 配對</strong><p id="duoMsg" role="status"></p>
+<input id="duoHash" readonly aria-label="手機配對指紋" hidden>
+<div class="grid"><button type="button" id="duoCopy" hidden>複製指紋</button><button type="button" class="primary" id="duoSubmit" hidden>完成配對</button></div>
+<button type="button" class="wide" id="duoCancel">取消</button></div>
+<div class="tabs" style="margin-top:14px"><button class="selected" data-tab="state">State</button><button data-tab="work">工作</button><button data-tab="records">紀錄</button></div>
 <section id="state"><div class="card"><h2>快速記錄</h2><div class="grid">
 <button data-kind="medication">💊 藥</button><button data-kind="substance">☕ 物質</button><button data-kind="pair">🧠 專注／焦慮／疲勞</button><button data-kind="other">📝 其他</button><button data-kind="sleep">🌙 睡眠</button><button data-kind="exercise">🏃 運動</button></div>
 <div id="sleep-fields" hidden><label>事件</label><div class="grid"><button data-sleep="躺">躺</button><button class="selected" data-sleep="睡">睡</button><button data-sleep="醒">醒</button><button data-sleep="起">起</button></div></div>
@@ -95,6 +110,122 @@ function display(r){if(r.type==='work_event')return (r.event==='START'?'開始�
  E('save-state').disabled=true;setTimeout(()=>E('save-state').disabled=false,900);
 }
 function manual(){if(!projectValue()){alert('請輸入 Project');return}const a=iso(E('work-start').value),b=iso(E('work-end').value);if(!a||!b||b<=a||new Date(b)>new Date()){alert('起訖時間不正確');return}const remote=sessionState.current;const overlap=(remote&&new Date(a)<new Date()&&new Date(b)>new Date(remote.started_at))||records.some(r=>r.type==='work'&&r.end&&new Date(a)<new Date(r.end)&&new Date(b)>new Date(r.start))||(active&&new Date(a)<new Date()&&new Date(b)>new Date(active.start));if(overlap){alert('與既有工作重疊，請先核對');return}records.push({id:uid(),type:'work',activity:E('work-type').value,project:projectValue(),start:a,end:b,source:'iphone_manual',sync:'pending'});if(!save()){records.pop();return}status('✓ 已補登工作');projectOptions();queueSync()}function render(){const all=records.slice();if(active)all.push(active);all.sort((a,b)=>new Date(b.start||b.at)-new Date(a.start||a.at));E('count').textContent=all.length+' 筆';E('entries').innerHTML=all.slice(0,100).map(r=>'<div class="item"><b>'+esc(display(r))+'</b><div class="sub">'+esc(new Date(r.start||r.at).toLocaleString('zh-TW'))+' · '+esc(r.type==='work'||r.type==='work_event'?'工作':'State')+' · '+esc(r.sync||'未同步')+'</div>'+(r.note?'<div class="sub">'+esc(r.note)+'</div>':'')+'</div>').join('')||'<p class="sub">尚無紀錄</p>'}function renderTrend(){const svg=E('trend'),now=Date.now(),min=now-7*86400000;const pts=records.filter(r=>r.type==='state'&&['focus','anxiety','fatigue'].includes(r.kind)&&isFinite(+r.quantity)&&+r.quantity>=0&&+r.quantity<=9&&new Date(r.at).getTime()>=min&&new Date(r.at).getTime()<=now).sort((a,b)=>new Date(a.at)-new Date(b.at));const left=34,right=330,top=12,bottom=194,x=t=>left+(t-min)/(now-min)*(right-left),y=v=>bottom-v/9*(bottom-top);let out='';for(let i=0;i<=9;i+=3){const yy=y(i);out+='<line x1="'+left+'" x2="'+right+'" y1="'+yy+'" y2="'+yy+'" stroke="#e5ebf3"/><text x="24" y="'+(yy+4)+'" text-anchor="end" fill="#75859b" font-size="11">'+i+'</text>'}for(let d=0;d<=7;d++){const xx=left+d/7*(right-left),dt=new Date(min+d*86400000);out+='<text x="'+xx+'" y="214" text-anchor="middle" fill="#75859b" font-size="10">'+(dt.getMonth()+1)+'/'+dt.getDate()+'</text>'}['focus','anxiety','fatigue'].forEach(k=>{const a=pts.filter(p=>p.kind===k),color=({focus:'#3171b9',anxiety:'#e27651',fatigue:'#8263b3'})[k];if(a.length>1)out+='<polyline fill="none" stroke="'+color+'" stroke-width="2.5" stroke-linejoin="round" points="'+a.map(p=>x(new Date(p.at).getTime())+','+y(+p.quantity)).join(' ')+'"/>';a.forEach(p=>out+='<circle cx="'+x(new Date(p.at).getTime())+'" cy="'+y(+p.quantity)+'" r="4" fill="'+color+'"><title>'+({focus:'專注',anxiety:'焦慮',fatigue:'疲勞'})[k]+' '+p.quantity+' · '+new Date(p.at).toLocaleString('zh-TW')+'</title></circle>')});if(!pts.length)out+='<text x="170" y="106" text-anchor="middle" fill="#8493a5" font-size="13">最近 7 天尚無評分</text>';svg.innerHTML=out}
+const duoHex=b=>Array.from(new Uint8Array(b),v=>v.toString(16).padStart(2,'0')).join('');
+const duoRandom=n=>duoHex(crypto.getRandomValues(new Uint8Array(n)));
+const duoBytes=s=>new TextEncoder().encode(s);
+function duoStore(key){
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open('ppl-duobook-v1',1);
+  req.onupgradeneeded=()=>req.result.createObjectStore('pair');
+  req.onerror=req.onblocked=()=>reject(Error());
+  req.onsuccess=()=>{
+   const db=req.result,tx=db.transaction('pair',key?'readwrite':'readonly'),s=tx.objectStore('pair');
+   const op=key?s.put(key,'phone'):s.get('phone');
+   tx.oncomplete=()=>{db.close();resolve(op.result)};
+   tx.onabort=()=>{db.close();reject(Error())};
+  };
+ });
+}
+async function duoSigned(command){
+ const key=await duoStore();
+ if(!key)throw Error('DUO_DENIED');
+ const at=Date.now(),nonce=duoRandom(24);
+ const signature=duoHex(await crypto.subtle.sign('HMAC',key,duoBytes(['D1P',command.device,command.action,command.requestId,at,nonce,command.issuedAt].join('\n'))));
+ return sessionRequest({action:'duobook',command,at,nonce,signature});
+}
+function duoSetup(){
+ const panel=E('duoPair'),msg=E('duoMsg'),field=E('duoHash'),submit=E('duoSubmit');
+ let code='',timeout;
+ function dismiss(){clearTimeout(timeout);code='';field.value='';panel.hidden=true}
+ E('duoCancel').onclick=dismiss;
+ window.addEventListener('pagehide',dismiss);
+ E('duoCopy').onclick=async()=>{
+  try{await navigator.clipboard.writeText(field.value);msg.textContent='已複製，登記後請按完成配對'}
+  catch{field.select();msg.textContent='請手動複製'}
+ };
+ submit.onclick=async()=>{
+  if(!code||submit.disabled)return;
+  submit.disabled=true;msg.textContent='配對中…';
+  try{
+   const r=await sessionRequest({action:'duobook_pair',device:'PHONE',code});
+   if(!/^[a-f0-9]{64}$/.test(r.key)||!code)throw Error();
+   const key=await crypto.subtle.importKey('raw',duoBytes(r.key),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+   await duoStore(key);dismiss();window.dispatchEvent(new Event('duopaired'));
+  }catch{msg.textContent='配對未完成，請確認授權仍有效'}
+  finally{submit.disabled=false}
+ };
+ return async()=>{
+  if(!panel.hidden)return;
+  panel.hidden=false;field.hidden=submit.hidden=E('duoCopy').hidden=true;
+  if(!localStorage.getItem(TOKEN_KEY)){msg.textContent='請先在「紀錄」設定同步金鑰';return}
+  try{
+   code=duoRandom(16);
+   field.value=duoHex(await crypto.subtle.digest('SHA-256',duoBytes(code)));
+   field.hidden=submit.hidden=E('duoCopy').hidden=false;
+   msg.textContent='請由管理者登記下方手機指紋並啟用配對，五分鐘內完成。';
+   timeout=setTimeout(dismiss,300000);
+  }catch{msg.textContent='此瀏覽器無法配對'}
+ };
+}
+function initDuo(){
+ const pair=duoSetup();
+ for(const device of ['M5','M4']){
+  const button=E('duo'+device),label=button.querySelector('small');
+  let until=0,busy=false,next='',validUntil=0,timer,epoch=0;
+  function draw(text,mode='',intent=''){
+   label.textContent=text;button.dataset.mode=mode;
+   button.disabled=busy;next=intent;
+   button.setAttribute('aria-label','duobook'+device+'，'+text+(busy?'':intent==='open'?'，點一下開啟':intent==='quit'?'，點一下關閉':'，點一下重新確認'));
+  }
+  function reset(){
+   epoch++;clearTimeout(timer);busy=false;validUntil=0;draw('確認狀態');
+  }
+  async function run(action){
+   if(busy||document.hidden)return;
+   clearTimeout(timer);
+   if(!navigator.onLine)return draw('離線');
+   const ticket=++epoch;
+   busy=true;draw(action==='status'?'確認中…':action==='open'?'開啟中…':'關閉中…');
+   try{
+    const command={device,action,requestId:crypto.randomUUID(),issuedAt:Date.now()};
+    const limit=Date.now()+(action==='status'?40000:15000);
+    while(ticket===epoch){
+     const r=await duoSigned(command);
+     if(ticket!==epoch)return;
+     if(r.device!==device||r.requestId!==command.requestId||r.action!==action)throw Error();
+     if(r.result==='pending'&&Date.now()+3000<limit){
+      await new Promise(done=>setTimeout(done,3000));continue;
+     }
+     busy=false;
+     const age=Date.now()-r.observedAt;
+     if(r.result!=='verified'||!Number.isSafeInteger(r.observedAt)||age< -2000||age>=10000){
+      return draw(r.result==='busy'?'忙碌 · 重查':r.result==='failed'?'失敗 · 重查':'未確認 · 重查');
+     }
+     if(r.state==='connected')draw('連線中','on');
+     else if(!r.ready||!['off','listening'].includes(r.state))draw('稍後重查');
+     else if(action!=='status'&&(action==='open')!==(r.state==='listening'))draw('未確認 · 重查');
+     else if(r.state==='off')draw('已關閉','off','open');
+     else draw('已開啟','on','quit');
+     validUntil=r.observedAt+10000;
+     if(Date.now()>=until)timer=setTimeout(()=>draw('確認狀態'),Math.max(0,validUntil-Date.now()));else timer=setTimeout(()=>run('status'),Math.max(1500,validUntil-Date.now()-2500));
+     return;
+    }
+   }catch(e){
+    if(ticket===epoch){
+     let note='未確認 · 重查';
+     if(e.message==='DUO_DENIED')note=(await duoStore().catch(()=>null))?'尚未啟用':'配對';
+     if(ticket===epoch){busy=false;draw(note)}
+    }
+   }
+  }
+  button.onclick=()=>{if(label.textContent==='配對')return pair();until=Date.now()+60000;run(Date.now()<validUntil&&next?next:'status')};
+  const refresh=()=>{reset();until=Date.now()+60000;if(!document.hidden&&localStorage.getItem(TOKEN_KEY))run('status');else draw('配對')};
+  document.addEventListener('visibilitychange',refresh);
+  window.addEventListener('offline',()=>{reset();draw('離線')});
+  window.addEventListener('online',refresh);window.addEventListener('duopaired',refresh);
+  refresh();
+ }
+}
 const SYNC_URL='https://script.google.com/macros/s/AKfycbzgic8iJIPPJpC3pH4iGiHChuNw7-Qd9-8PrkdqbU5UFXNu3XHICrIYu0RI2hA6ajCj/exec';
 const TOKEN_KEY='ppl_sync_token_v1';
 const EXCLUDED_IDS=new Set(['ppl-1794487794700-29i8gaof34o','ppl-1794493110725-jriprtes6k']);
@@ -136,7 +267,7 @@ E('pair').addEventListener('input',()=>{const value=E('pair').value;E('pair-hint
 E('pair').addEventListener('keydown',e=>{if(e.key==='Escape'){E('pair').value='';E('pair-hint').textContent='已取消，未儲存。'}});
 setInterval(()=>{if(!document.hidden){flushSession();refreshSession()}},45000);
 selectWork(selectedActivity);projectOptions();refreshRecent();queueSync();flushSession();refreshSession();
-E('state-time').value=dateInput(Date.now());E('work-start').value=dateInput(Date.now()-3600000);E('work-end').value=dateInput(Date.now());changeKind('medication');tab('state');refresh();status(storageOK?(localStorage.getItem(TOKEN_KEY)?'✓ 本機記錄可用 · 已保留同步設定':'✓ 本機記錄可用 · 請設定 Google 同步'):'⚠ 本機儲存不可用');}
+E('state-time').value=dateInput(Date.now());E('work-start').value=dateInput(Date.now()-3600000);E('work-end').value=dateInput(Date.now());changeKind('medication');tab('state');refresh();status(storageOK?(localStorage.getItem(TOKEN_KEY)?'✓ 本機記錄可用 · 已保留同步設定':'✓ 本機記錄可用 · 請設定 Google 同步'):'⚠ 本機儲存不可用');if(storageOK)initDuo();}
 (function(){const message=text=>{document.getElementById('status').textContent=text;document.querySelectorAll('button,input,select,textarea').forEach(e=>e.disabled=true)};if(!navigator.locks?.request){message('此瀏覽器不支援安全的單一分頁寫入，請使用新版 Safari 開啟。未開始記錄。');return}navigator.locks.request('ppl-iphone-writer-v1',{ifAvailable:true},lock=>{if(!lock){message('另一個 PPL 分頁正在記錄。請使用原分頁，或關閉其他分頁後重新整理。此頁未啟用寫入。');return}runPPL();return new Promise(()=>{})}).catch(()=>message('無法取得安全寫入權限，此頁未開始記錄。'))})();</script></body></html>
 
 
