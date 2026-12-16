@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="apple-touch-icon" sizes="180x180" href="./ppl-icon-v1.png"><title>PPL iPhone v3.0.1</title><style>
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="apple-touch-icon" sizes="180x180" href="./ppl-icon-v1.png"><title>PPL iPhone v3.0.2</title><style>
 *{box-sizing:border-box}body{margin:0;background:#f5f7fb;color:#243247;font:16px -apple-system,BlinkMacSystemFont,sans-serif}main{max-width:520px;margin:auto;padding:22px 16px 65px}h1{font-size:26px;margin:4px 0 15px}h2{font-size:19px}.sub{font-size:12px;color:#718096}.card{background:#fff;border:1px solid #e1e8f0;border-radius:17px;padding:17px;margin:14px 0;box-shadow:0 2px 9px #2030400a}.tabs,.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}button{font:inherit;border:1px solid #d7e1ec;border-radius:12px;background:#f7faff;color:#254362;padding:14px 8px;cursor:pointer;touch-action:manipulation}button.selected,.primary{background:#4475b8;color:white;border-color:#4475b8}.grid button{min-height:58px}button:active{opacity:.75}button:disabled{opacity:.55}label{display:block;margin:12px 0 5px;font-size:13px;color:#5b6f84}input,select,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #d4dfe9;font:16px -apple-system,sans-serif;background:#fff;color:#263548}textarea{min-height:65px}.wide{width:100%;margin-top:14px}.status{border-radius:10px;background:#e7f1fc;padding:11px;font-size:13px;color:#285785}.item{padding:12px 0;border-bottom:1px solid #edf0f4}.item:last-child{border:0}[hidden]{display:none!important}.line{display:flex;justify-content:space-between;gap:10px;align-items:center}.chart-key{display:flex;gap:16px;font-size:12px;color:#5b6f84}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}.chart-wrap{overflow-x:auto}#trend{width:100%;min-width:300px;height:230px}
 .dashboard-link{display:flex;align-items:center;justify-content:center;min-height:58px;border:1px solid #d7e1ec;border-radius:12px;background:#f7faff;color:#254362;text-decoration:none;font:inherit;touch-action:manipulation}.dashboard-link:active{opacity:.75}.dashboard-link:focus-visible{outline:3px solid #4475b8;outline-offset:3px}
 /* iOS native date/time controls must not impose an intrinsic width on the card. */
@@ -7,8 +7,11 @@ input[type="datetime-local"]{display:block;width:100%;inline-size:100%;min-width
 input[type="datetime-local"]::-webkit-date-and-time-value{min-width:0;text-align:left;margin:0}
 input[type="datetime-local"]::-webkit-datetime-edit{padding:0;min-width:0}
 
-.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
-.duo button{min-height:52px;display:flex;align-items:center;justify-content:space-between;padding:7px 12px;background:white;text-align:left;font-size:15px;font-weight:600}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.quick-rule{border:0;border-top:1px solid #d4dfe9;margin:18px 0}
+.quick button{padding:7px 4px;line-height:1.35;text-wrap:balance}
+@media(max-width:410px){.quick [data-kind="pair"]{font-size:14px}}
+.duo button{min-height:58px;display:flex;align-items:center;justify-content:space-between;padding:7px 12px;background:white;text-align:left;font-size:15px;font-weight:600}
 .duo small{display:block;color:#526782;font-size:12px;font-weight:400;margin-top:2px}
 .duo button:after{content:'';width:12px;height:12px;border-radius:50%;border:2px solid #a6b5c7;flex:none}
 .duo button[data-mode=on]{background:#e6f5ee;border-color:#87c9b2;color:#126249}
@@ -16,14 +19,13 @@ input[type="datetime-local"]::-webkit-datetime-edit{padding:0;min-width:0}
 .duo button[data-mode=off]:after{background:#74879d;border-color:#74879d}
 .duo button:disabled{opacity:.8}
 @media(max-width:350px){.duo button{padding:7px;font-size:14px}}
-</style></head><body><main><div class="sub">PERSONAL PERFORMANCE LAB · v3.0.1</div><h1>PPL iPhone</h1><div class="status" id="status">正在啟動…</div><div class="duo"><button type="button" disabled id="duoM5"><span>duobookM5<small aria-live="polite">確認狀態</small></span></button><button type="button" disabled id="duoM4"><span>duobookM4<small aria-live="polite">確認狀態</small></span></button></div><div class="card" id="duoPair" hidden>
+</style></head><body><main><div class="sub">PERSONAL PERFORMANCE LAB · v3.0.2</div><h1>PPL iPhone</h1><div class="status" id="status">正在啟動…</div><div class="card" id="duoPair" hidden>
 <strong>DuoBook 配對</strong><p id="duoMsg" role="status"></p>
 <input id="duoHash" readonly aria-label="手機配對指紋" hidden>
 <div class="grid"><button type="button" id="duoCopy" hidden>複製指紋</button><button type="button" class="primary" id="duoSubmit" hidden>完成配對</button></div>
 <button type="button" class="wide" id="duoCancel">取消</button></div>
 <div class="tabs" style="margin-top:14px"><button class="selected" data-tab="state">State</button><button data-tab="work">工作</button><button data-tab="records">紀錄</button></div>
-<section id="state"><div class="card"><h2>快速記錄</h2><div class="grid">
-<button data-kind="medication">💊 藥</button><button data-kind="substance">☕ 物質</button><button data-kind="pair">🧠 專注／焦慮／疲勞</button><button data-kind="other">📝 其他</button><button data-kind="sleep">🌙 睡眠</button><button data-kind="exercise">🏃 運動</button></div>
+<section id="state"><div class="card"><h2>快速記錄</h2><div class="grid quick"><button data-kind="exercise">🏃 運動</button><button data-kind="other">📝 其他</button><button data-kind="sleep">🌙 睡眠</button><button data-kind="pair">🧠 專注／焦慮／疲勞</button><button data-kind="medication">💊 藥</button><button data-kind="substance">☕ 物質</button></div><div class="duo"><button type="button" disabled id="duoM5"><span>M5<small aria-live="polite">確認狀態</small></span></button><button type="button" disabled id="duoM4"><span>M4<small aria-live="polite">確認狀態</small></span></button></div><hr class="quick-rule">
 <div id="sleep-fields" hidden><label>事件</label><div class="grid"><button data-sleep="躺">躺</button><button class="selected" data-sleep="睡">睡</button><button data-sleep="醒">醒</button><button data-sleep="起">起</button></div></div>
 <div id="medication-fields"><label for="drug">藥物</label><select id="drug"><option value="專思達">專思達 36 mg</option><option value="利他能">利他能 10 mg</option><option value="安保美喜">安保美喜 10 mg</option></select><label for="tabs">顆數</label><select id="tabs"><option value="1">1 顆</option><option value="2">2 顆</option><option value="3">3 顆</option></select></div>
 <div id="exercise-fields" hidden><label for="exercise">運動</label><select id="exercise"><option>有氧</option><option>阻力</option><option>其他</option></select><label for="minutes">分鐘</label><input id="minutes" type="number" inputmode="numeric" min="1" step="1" value="30"></div>
